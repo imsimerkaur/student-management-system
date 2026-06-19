@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIELIT Ropar — Student Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #09090b;
+            --bg-alt: #0f0f12;
+            --card: rgba(255,255,255,0.025);
+            --card-hover: rgba(255,255,255,0.04);
+            --text: #f0ebe3;
+            --text-sec: #8a8580;
+            --text-muted: #5a5652;
+            --accent: #c9a24d;
+            --accent-light: #dab55f;
+            --accent-glow: rgba(201,162,77,0.1);
+            --accent-border: rgba(201,162,77,0.2);
+            --green: #4ade80;
+            --green-glow: rgba(74,222,128,0.1);
+            --green-border: rgba(74,222,128,0.2);
+            --blue: #60a5fa;
+            --blue-glow: rgba(96,165,250,0.1);
+            --blue-border: rgba(96,165,250,0.2);
+            --rose: #fb7185;
+            --rose-glow: rgba(251,113,133,0.1);
+            --rose-border: rgba(251,113,133,0.2);
+            --border: rgba(255,255,255,0.06);
+            --border-l: rgba(255,255,255,0.1);
+            --radius: 14px;
+            --radius-sm: 8px;
+            --pill: 9999px;
+            --font-d: 'Syne', sans-serif;
+            --font-b: 'DM Sans', sans-serif;
+            --ease: 0.3s cubic-bezier(0.22,1,0.36,1);
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior:smooth; scroll-padding-top:72px; }
+        body {
+            font-family: var(--font-b); background: var(--bg);
+            color: var(--text); line-height:1.7; overflow-x:hidden;
+            -webkit-font-smoothing:antialiased;
+        }
+        ::selection { background:var(--accent); color:var(--bg); }
+        a { color:inherit; text-decoration:none; }
+        img { max-width:100%; display:block; }
+        ul { list-style:none; }
+
+        /* ---------- ambient ---------- */
+        .glow {
+            position:fixed; border-radius:50%; filter:blur(140px);
+            opacity:0.1; pointer-events:none; z-index:0;
+        }
+        .glow-1 { width:500px; height:500px; background:var(--accent); top:-180px; right:-120px; animation:drift 22s ease-in-out infinite; }
+        .glow-2 { width:400px; height:400px; background:#2d6a4f; bottom:15%; left:-100px; animation:drift 26s ease-in-out infinite reverse; }
+        @keyframes drift {
+            0%,100% { transform:translate(0,0) scale(1); }
+            50% { transform:translate(30px,-25px) scale(1.04); }
+        }
+        .dots {
+            position:fixed; inset:0; z-index:0; pointer-events:none;
+            background-image:radial-gradient(rgba(255,255,255,0.025) 1px,transparent 1px);
+            background-size:30px 30px;
+        }
+
+        /* ---------- typography ---------- */
+        h1,h2,h3,h4 { font-family:var(--font-d); line-height:1.15; font-weight:700; }
+        .label {
+            display:inline-flex; align-items:center; gap:8px;
+            font-family:var(--font-d); font-size:0.75rem; font-weight:600;
+            text-transform:uppercase; letter-spacing:0.15em;
+            color:var(--accent); margin-bottom:14px;
+        }
+        .label::before { content:''; width:20px; height:2px; background:var(--accent); border-radius:2px; }
+        .heading { font-size:clamp(1.8rem,4vw,2.8rem); font-weight:800; margin-bottom:14px; }
+        .sub { font-size:0.98rem; color:var(--text-sec); line-height:1.8; }
+
+        /* ---------- layout ---------- */
+        .wrap { max-width:1100px; margin:0 auto; padding:0 24px; }
+        section { position:relative; z-index:2; padding:90px 0; }
+        .center { text-align:center; }
+        .mx-auto { margin-left:auto; margin-right:auto; }
+
+        /* ---------- buttons ---------- */
+        .btn {
+            display:inline-flex; align-items:center; gap:8px;
+            padding:13px 26px; border-radius:var(--pill);
+            font-family:var(--font-d); font-size:0.88rem; font-weight:600;
+            border:none; cursor:pointer; transition:var(--ease);
+        }
+        .btn-fill { background:var(--accent); color:var(--bg); }
+        .btn-fill:hover { background:var(--accent-light); transform:translateY(-2px); box-shadow:0 8px 28px rgba(201,162,77,0.3); }
+        .btn-line { background:transparent; color:var(--text); border:1px solid var(--border-l); }
+        .btn-line:hover { border-color:var(--accent); color:var(--accent); transform:translateY(-2px); }
+        .btn-sm { padding:10px 20px; font-size:0.82rem; }
+
+        /* ---------- navbar ---------- */
+        .nav {
+            position:fixed; top:0; left:0; right:0; z-index:1000;
+            padding:14px 0; transition:var(--ease);
+        }
+        .nav.on {
+            background:rgba(9,9,11,0.88); backdrop-filter:blur(18px);
+            -webkit-backdrop-filter:blur(18px);
+            border-bottom:1px solid var(--border); padding:10px 0;
+        }
+        .nav .wrap { display:flex; align-items:center; justify-content:space-between; }
+        .logo { display:flex; align-items:center; gap:10px; font-family:var(--font-d); font-weight:800; font-size:1.15rem; }
+        .logo-icon {
+            width:32px; height:32px; border-radius:7px; background:var(--accent);
+            display:flex; align-items:center; justify-content:center; color:var(--bg);
+        }
+        .logo-icon svg { width:16px; height:16px; }
+        .logo span { color:var(--accent); }
+        .nav-links { display:flex; align-items:center; gap:4px; }
+        .nav-links a {
+            padding:7px 14px; font-size:0.85rem; font-weight:500;
+            color:var(--text-sec); border-radius:var(--pill); transition:var(--ease);
+        }
+        .nav-links a:hover { color:var(--text); }
+        .nav-links a.active { color:var(--accent); background:var(--accent-glow); }
+        .ham {
+            display:none; flex-direction:column; gap:5px;
+            cursor:pointer; padding:8px; z-index:1001; background:none; border:none;
+        }
+        .ham span { display:block; width:22px; height:2px; background:var(--text); border-radius:2px; transition:var(--ease); }
+        .ham.open span:nth-child(1) { transform:rotate(45deg) translate(5px,5px); }
+        .ham.open span:nth-child(2) { opacity:0; }
+        .ham.open span:nth-child(3) { transform:rotate(-45deg) translate(5px,-5px); }
+        .mob {
+            display:none; position:fixed; inset:0; background:rgba(9,9,11,0.97);
+            backdrop-filter:blur(24px); z-index:999; flex-direction:column;
+            align-items:center; justify-content:center; gap:8px;
+            opacity:0; transition:opacity .4s ease;
+        }
+        .mob.open { display:flex; opacity:1; }
+        .mob a { font-family:var(--font-d); font-size:1.4rem; font-weight:700; color:var(--text-sec); padding:12px 20px; transition:var(--ease); }
+        .mob a:hover,.mob a.active { color:var(--accent); }
+
+        /* ---------- hero ---------- */
+        .hero {
+            min-height:100vh; display:flex; align-items:center;
+            padding-top:90px; padding-bottom:50px;
+            background:linear-gradient(180deg,var(--bg) 0%,var(--bg-alt) 100%);
+        }
+        .hero-grid { display:grid; grid-template-columns:1fr 1fr; gap:50px; align-items:center; }
+        .hero-badge {
+            display:inline-flex; align-items:center; gap:8px;
+            padding:5px 14px 5px 8px; font-size:0.78rem; font-weight:500;
+            color:var(--green); background:var(--green-glow);
+            border:1px solid var(--green-border); border-radius:var(--pill);
+            margin-bottom:22px;
+        }
+        .hero-badge i { width:8px; height:8px; background:var(--green); border-radius:50%; animation:blink 2s ease-in-out infinite; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
+        .hero h1 { font-size:clamp(2.2rem,4.5vw,3.4rem); font-weight:800; letter-spacing:-0.03em; margin-bottom:18px; line-height:1.08; }
+        .hero h1 em { font-style:normal; background:linear-gradient(135deg,var(--accent),var(--accent-light)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .hero .sub { max-width:480px; margin-bottom:32px; }
+        .hero-btns { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:40px; }
+        .hero-tags { display:flex; flex-wrap:wrap; gap:8px; }
+        .hero-tag {
+            padding:6px 14px; font-size:0.78rem; font-weight:500;
+            color:var(--text-muted); background:rgba(255,255,255,0.03);
+            border:1px solid var(--border); border-radius:var(--pill);
+        }
+
+        /* hero visual */
+        .hero-vis {
+            position:relative; background:var(--card); border:1px solid var(--border);
+            border-radius:18px; overflow:hidden;
+        }
+        .vis-bar {
+            display:flex; align-items:center; gap:6px;
+            padding:12px 16px; background:rgba(255,255,255,0.03); border-bottom:1px solid var(--border);
+        }
+        .vis-dot { width:9px; height:9px; border-radius:50%; }
+        .vis-dot.r { background:#ef4444; } .vis-dot.y { background:#eab308; } .vis-dot.g { background:#22c55e; }
+        .vis-url { flex:1; margin-left:10px; padding:4px 12px; background:rgba(255,255,255,0.04); border-radius:5px; font-size:0.7rem; color:var(--text-muted); }
+        .vis-body { padding:20px; }
+        .vis-row { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+        .vis-stat { padding:14px; border-radius:10px; background:rgba(255,255,255,0.025); border:1px solid var(--border); }
+        .vis-stat small { font-size:0.65rem; color:var(--text-muted); display:block; margin-bottom:3px; }
+        .vis-stat strong { font-family:var(--font-d); font-size:1.15rem; }
+        .vis-stat strong.gold { color:var(--accent); }
+        .vis-stat strong.grn { color:var(--green); }
+        .vis-stat strong.blu { color:var(--blue); }
+        .vis-tbl { border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+        .vis-tr {
+            display:grid; grid-template-columns:2fr 1fr 1fr 70px;
+            padding:9px 12px; font-size:0.7rem; border-bottom:1px solid var(--border); color:var(--text-sec);
+        }
+        .vis-tr.hdr { background:rgba(255,255,255,0.03); color:var(--text-muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em; font-size:.62rem; }
+        .vis-tr:last-child { border-bottom:none; }
+        .badge { display:inline-block; padding:2px 7px; border-radius:4px; font-size:.6rem; font-weight:600; }
+        .badge.g { background:var(--green-glow); color:var(--green); }
+        .badge.y { background:rgba(234,179,8,0.1); color:#eab308; }
+        .badge.r { background:var(--rose-glow); color:var(--rose); }
+
+        /* ---------- features ---------- */
+        .feat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:48px; }
+        .feat {
+            padding:30px 24px; background:var(--card); border:1px solid var(--border);
+            border-radius:var(--radius); transition:var(--ease); position:relative; overflow:hidden;
+        }
+        .feat::after {
+            content:''; position:absolute; top:0; left:0; width:100%; height:3px;
+            opacity:0; transition:var(--ease);
+        }
+        .feat:hover { border-color:var(--accent-border); background:var(--card-hover); transform:translateY(-3px); box-shadow:0 16px 40px rgba(0,0,0,0.25); }
+        .feat:hover::after { opacity:1; }
+        .feat.a::after { background:linear-gradient(90deg,var(--accent),transparent); }
+        .feat.b::after { background:linear-gradient(90deg,var(--green),transparent); }
+        .feat.c::after { background:linear-gradient(90deg,var(--blue),transparent); }
+        .feat.d::after { background:linear-gradient(90deg,var(--rose),transparent); }
+        .feat-icon {
+            width:42px; height:42px; border-radius:10px;
+            display:flex; align-items:center; justify-content:center; margin-bottom:16px;
+        }
+        .feat-icon svg { width:20px; height:20px; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+        .feat-icon.a { background:var(--accent-glow); border:1px solid var(--accent-border); }
+        .feat-icon.a svg { stroke:var(--accent); }
+        .feat-icon.b { background:var(--green-glow); border:1px solid var(--green-border); }
+        .feat-icon.b svg { stroke:var(--green); }
+        .feat-icon.c { background:var(--blue-glow); border:1px solid var(--blue-border); }
+        .feat-icon.c svg { stroke:var(--blue); }
+        .feat-icon.d { background:var(--rose-glow); border:1px solid var(--rose-border); }
+        .feat-icon.d svg { stroke:var(--rose); }
+        .feat h3 { font-size:1.02rem; font-weight:700; margin-bottom:8px; }
+        .feat p { font-size:0.85rem; color:var(--text-sec); line-height:1.7; }
+
+        /* ---------- stats ---------- */
+        .stats {
+            border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+            background:rgba(255,255,255,0.012); backdrop-filter:blur(8px);
+            padding:50px 0 !important;
+        }
+        .stats-g { display:grid; grid-template-columns:repeat(4,1fr); }
+        .st {
+            padding:24px 16px; text-align:center;
+            border-right:1px solid var(--border); transition:var(--ease);
+        }
+        .st:last-child { border-right:none; }
+        .st:hover { background:var(--accent-glow); }
+        .st strong { display:block; font-family:var(--font-d); font-size:2.2rem; font-weight:800; color:var(--accent); line-height:1; margin-bottom:4px; }
+        .st span { font-size:0.82rem; color:var(--text-sec); }
+
+        /* ---------- how it works ---------- */
+        .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:24px; margin-top:48px; position:relative; }
+        .steps::before {
+            content:''; position:absolute; top:24px; left:14%; right:14%;
+            height:2px; background:var(--border);
+        }
+        .step { text-align:center; position:relative; }
+        .step-n {
+            width:48px; height:48px; border-radius:50%; background:var(--bg);
+            border:2px solid var(--accent); display:flex; align-items:center;
+            justify-content:center; font-family:var(--font-d); font-size:1.05rem;
+            font-weight:800; color:var(--accent); margin:0 auto 16px; position:relative; z-index:1;
+        }
+        .step h3 { font-size:0.98rem; font-weight:700; margin-bottom:6px; }
+        .step p { font-size:0.82rem; color:var(--text-sec); line-height:1.65; }
+
+        /* ---------- cta ---------- */
+        .cta-box {
+            padding:56px 40px; border-radius:20px; text-align:center;
+            background:linear-gradient(135deg,rgba(201,162,77,0.06),rgba(201,162,77,0.015));
+            border:1px solid var(--accent-border); position:relative; overflow:hidden;
+        }
+        .cta-box::before {
+            content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%;
+            background:radial-gradient(circle,rgba(201,162,77,0.04) 0%,transparent 50%);
+            pointer-events:none;
+        }
+        .cta-box h2 { font-size:clamp(1.6rem,3vw,2.4rem); font-weight:800; margin-bottom:14px; position:relative; }
+        .cta-box .sub { max-width:500px; margin:0 auto 28px; position:relative; }
+        .cta-btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; position:relative; }
+
+        /* ---------- footer ---------- */
+        footer {
+            position:relative; z-index:2; border-top:1px solid var(--border);
+            padding:50px 0 28px; background:var(--bg);
+        }
+        .ft-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:36px; margin-bottom:40px; }
+        .ft-desc { font-size:0.85rem; color:var(--text-muted); line-height:1.7; margin-top:10px; max-width:280px; }
+        .ft-h { font-family:var(--font-d); font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; margin-bottom:14px; }
+        .ft-links a { display:block; padding:4px 0; font-size:0.85rem; color:var(--text-muted); transition:var(--ease); }
+        .ft-links a:hover { color:var(--accent); }
+        .ft-bottom {
+            border-top:1px solid var(--border); padding-top:20px;
+            display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;
+        }
+        .ft-copy { font-size:0.8rem; color:var(--text-muted); }
+        .ft-soc { display:flex; gap:10px; }
+        .ft-soc a {
+            width:34px; height:34px; border-radius:7px; border:1px solid var(--border);
+            display:flex; align-items:center; justify-content:center;
+            color:var(--text-muted); transition:var(--ease);
+        }
+        .ft-soc a:hover { border-color:var(--accent-border); color:var(--accent); background:var(--accent-glow); }
+        .ft-soc svg { width:15px; height:15px; }
+
+        /* ---------- back to top ---------- */
+        .btt {
+            position:fixed; bottom:28px; right:28px; width:42px; height:42px;
+            border-radius:50%; background:var(--accent); color:var(--bg);
+            border:none; cursor:pointer; display:flex; align-items:center; justify-content:center;
+            z-index:900; opacity:0; visibility:hidden; transform:translateY(16px);
+            transition:var(--ease); box-shadow:0 4px 16px rgba(201,162,77,0.3);
+        }
+        .btt.show { opacity:1; visibility:visible; transform:translateY(0); }
+        .btt:hover { background:var(--accent-light); transform:translateY(-2px); }
+        .btt svg { width:18px; height:18px; stroke:var(--bg); fill:none; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+
+        /* ---------- reveal ---------- */
+        .rv { opacity:0; transform:translateY(30px); transition:opacity .65s ease, transform .65s cubic-bezier(0.22,1,0.36,1); }
+        .rv.on { opacity:1; transform:translateY(0); }
+        .d1 { transition-delay:.1s } .d2 { transition-delay:.2s } .d3 { transition-delay:.3s } .d4 { transition-delay:.4s }
+
+        .ha { opacity:0; transform:translateY(25px); animation:hIn .75s cubic-bezier(0.22,1,0.36,1) forwards; }
+        .ha:nth-child(1){animation-delay:.15s} .ha:nth-child(2){animation-delay:.3s}
+        .ha:nth-child(3){animation-delay:.45s} .ha:nth-child(4){animation-delay:.6s}
+        .ha:nth-child(5){animation-delay:.75s}
+        @keyframes hIn { to{opacity:1;transform:translateY(0)} }
+        .hero-vis { opacity:0; transform:translateX(40px); animation:vIn .9s cubic-bezier(0.22,1,0.36,1) .5s forwards; }
+        @keyframes vIn { to{opacity:1;transform:translateX(0)} }
+
+        /* ---------- responsive ---------- */
+        @media(max-width:1024px){
+            .hero-grid{grid-template-columns:1fr;gap:40px;text-align:center}
+            .hero .sub{margin-left:auto;margin-right:auto}
+            .hero-btns{justify-content:center}
+            .hero-tags{justify-content:center}
+            .feat-grid{grid-template-columns:repeat(2,1fr)}
+            .stats-g{grid-template-columns:repeat(2,1fr)}
+            .st:nth-child(2){border-right:none}
+            .st:nth-child(1),.st:nth-child(2){border-bottom:1px solid var(--border)}
+            .steps{grid-template-columns:repeat(2,1fr);gap:32px}
+            .steps::before{display:none}
+            .ft-grid{grid-template-columns:1fr 1fr}
+        }
+        @media(max-width:768px){
+            section{padding:70px 0}
+            .nav-links{display:none}
+            .ham{display:flex}
+            .feat-grid{grid-template-columns:1fr}
+            .stats-g{grid-template-columns:1fr}
+            .st{border-right:none!important;border-bottom:1px solid var(--border)}
+            .st:last-child{border-bottom:none}
+            .steps{grid-template-columns:1fr;max-width:320px;margin-left:auto;margin-right:auto}
+            .cta-box{padding:36px 20px}
+            .ft-grid{grid-template-columns:1fr;gap:28px}
+            .ft-bottom{flex-direction:column;text-align:center}
+        }
+        @media(max-width:480px){
+            .wrap{padding:0 16px}
+            .hero h1{font-size:1.9rem}
+            .hero-btns{flex-direction:column;align-items:stretch}
+            .btn{width:100%;justify-content:center}
+            .cta-btns{flex-direction:column;align-items:stretch}
+            .vis-row{grid-template-columns:1fr 1fr}
+            .vis-tr{grid-template-columns:1.5fr 1fr 70px}
+            .vis-tr>*:nth-child(3){display:none}
+        }
+        @media(prefers-reduced-motion:reduce){
+            *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+            html{scroll-behavior:auto}
+        }
+    </style>
+</head>
+<body>
+
+<div class="glow glow-1" aria-hidden="true"></div>
+<div class="glow glow-2" aria-hidden="true"></div>
+<div class="dots" aria-hidden="true"></div>
+
+<!-- NAV -->
+<nav class="nav" id="nav" role="navigation" aria-label="Main navigation">
+    <div class="wrap">
+        <a href="#hero" class="logo">
+            <div class="logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"></path></svg></div>
+            NIELIT <span>SMS</span>
+        </a>
+        <div class="nav-links">
+            <a href="#features" data-s="features">Features</a>
+            <a href="#how" data-s="how">How It Works</a>
+            <a href="#contact" data-s="contact">Contact</a>
+        </div>
+        <a href="#contact" class="btn btn-fill btn-sm" style="margin-left:10px">Login</a>
+        <button class="ham" id="ham" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+</nav>
+<div class="mob" id="mob" role="dialog" aria-label="Mobile navigation">
+    <a href="#features" data-s="features">Features</a>
+    <a href="#how" data-s="how">How It Works</a>
+    <a href="#contact" data-s="contact">Contact</a>
+    <a href="#contact" class="btn btn-fill btn-sm" style="margin-top:16px">Login</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+    <div class="wrap">
+        <div class="hero-grid">
+            <div>
+                <div class="hero-badge ha"><i></i> NIELIT Ropar Portal</div>
+                <h1 class="ha">Student Management<br>for <em>NIELIT Ropar</em></h1>
+                <p class="sub ha">A simple, secure system to manage student records, attendance, grades, and communication — built specifically for our institute.</p>
+                <div class="hero-btns ha">
+                    <a href="#contact" class="btn btn-fill">Student Login</a>
+                    <a href="#features" class="btn btn-line">Explore Features</a>
+                </div>
+                <div class="hero-tags ha">
+                    <span class="hero-tag">B.Sc CS</span>
+                    <span class="hero-tag">BCA</span>
+                    <span class="hero-tag">Diploma</span>
+                    <span class="hero-tag">Certificate Courses</span>
+                </div>
+            </div>
+            <div class="hero-vis">
+                <div class="vis-bar">
+                    <span class="vis-dot r"></span><span class="vis-dot y"></span><span class="vis-dot g"></span>
+                    <div class="vis-url">nielitropar.sms/student-dashboard</div>
+                </div>
+                <div class="vis-body">
+                    <div class="vis-row">
+                        <div class="vis-stat"><small>Total Students</small><strong class="gold">1,284</strong></div>
+                        <div class="vis-stat"><small>Present Today</small><strong class="grn">1,156</strong></div>
+                        <div class="vis-stat"><small>Avg. Grade</small><strong class="blu">B+</strong></div>
+                    </div>
+                    <div class="vis-tbl">
+                        <div class="vis-tr hdr"><span>Name</span><span>Course</span><span>Status</span><span>Grade</span></div>
+                        <div class="vis-tr"><span>Aarav Sharma</span><span>B.Sc CS</span><span><span class="badge g">Active</span></span><span>A</span></div>
+                        <div class="vis-tr"><span>Priya Patel</span><span>BCA</span><span><span class="badge g">Active</span></span><span>A+</span></div>
+                        <div class="vis-tr"><span>Rahul Verma</span><span>Diploma</span><span><span class="badge y">Pending</span></span><span>B</span></div>
+                        <div class="vis-tr"><span>Simerdeep Kaur</span><span>B.Sc CS</span><span><span class="badge g">Active</span></span><span>A</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- STATS -->
+<div class="stats" aria-label="Key statistics">
+    <div class="wrap">
+        <div class="stats-g">
+            <div class="st rv"><strong data-t="1200" data-s="+">0+</strong><span>Students Enrolled</span></div>
+            <div class="st rv d1"><strong data-t="6" data-s="">0</strong><span>Courses Offered</span></div>
+            <div class="st rv d2"><strong data-t="45" data-s="+">0+</strong><span>Faculty Members</span></div>
+            <div class="st rv d3"><strong data-t="99" data-s="%">0%</strong><span>Uptime</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+    <div class="wrap">
+        <div class="center rv">
+            <div class="label" style="justify-content:center">Features</div>
+            <h2 class="heading">What You Can Do</h2>
+            <p class="sub mx-auto">All the essential tools to keep our institute running smoothly — accessible from any device.</p>
+        </div>
+        <div class="feat-grid">
+            <div class="feat a rv d1">
+                <div class="feat-icon a"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg></div>
+                <h3>Student Records</h3>
+                <p>View and manage complete student profiles — personal info, enrollment details, course history, all in one place.</p>
+            </div>
+            <div class="feat b rv d2">
+                <div class="feat-icon b"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path></svg></div>
+                <h3>Attendance</h3>
+                <p>Mark daily attendance quickly. Students and parents can view attendance records and percentage in real time.</p>
+            </div>
+            <div class="feat c rv d3">
+                <div class="feat-icon c"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div>
+                <h3>Grade Management</h3>
+                <p>Enter marks, auto-calculate GPAs, and generate semester report cards. Supports custom grading scales.</p>
+            </div>
+            <div class="feat d rv d1">
+                <div class="feat-icon d"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></div>
+                <h3>Reports & Analytics</h3>
+                <p>Visual dashboards showing class performance, attendance trends, and course-wise pass rates at a glance.</p>
+            </div>
+            <div class="feat a rv d2">
+                <div class="feat-icon a"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div>
+                <h3>Notifications</h3>
+                <p>Instant alerts for attendance shortage, grade updates, exam schedules, and institute announcements.</p>
+            </div>
+            <div class="feat b rv d3">
+                <div class="feat-icon b"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
+                <h3>Secure Access</h3>
+                <p>Role-based login for students, faculty, and admin. Your data stays protected with encrypted connections.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" style="background:linear-gradient(180deg,var(--bg) 0%,var(--bg-alt) 100%)">
+    <div class="wrap">
+        <div class="center rv">
+            <div class="label" style="justify-content:center">How It Works</div>
+            <h2 class="heading">Simple 4-Step Process</h2>
+            <p class="sub mx-auto">Getting started takes less than a minute.</p>
+        </div>
+        <div class="steps">
+            <div class="step rv d1"><div class="step-n">1</div><h3>Login</h3><p>Use your institute ID and password provided at enrollment.</p></div>
+            <div class="step rv d2"><div class="step-n">2</div><h3>View Dashboard</h3><p>See your attendance, grades, and upcoming events at a glance.</p></div>
+            <div class="step rv d3"><div class="step-n">3</div><h3>Access Records</h3><p>Download mark sheets, attendance reports, and fee receipts.</p></div>
+            <div class="step rv d4"><div class="step-n">4</div><h3>Stay Updated</h3><p>Receive real-time notifications for everything important.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA / CONTACT -->
+<section id="contact" style="background:linear-gradient(180deg,var(--bg-alt) 0%,var(--bg) 100%)">
+    <div class="wrap">
+        <div class="cta-box rv">
+            <h2>Ready to Access Your Portal?</h2>
+            <p class="sub">Contact the NIELIT Ropar admin office if you need login credentials or face any issues accessing the Student Management System.</p>
+            <div class="cta-btns">
+                <a href="#" class="btn btn-fill">Student Login</a>
+                <a href="#" class="btn btn-line">Admin Login</a>
+                <a href="#" class="btn btn-line">Get Help</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <div class="wrap">
+        <div class="ft-grid">
+            <div>
+                <div class="logo" style="margin-bottom:4px">
+                    <div class="logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"></path></svg></div>
+                    NIELIT <span>SMS</span>
+                </div>
+                <p class="ft-desc">Student Management System for National Institute of Electronics & Information Technology, Rupnagar, Punjab.</p>
+            </div>
+            <div>
+                <div class="ft-h">Quick Links</div>
+                <div class="ft-links">
+                    <a href="#features">Features</a>
+                    <a href="#how">How It Works</a>
+                    <a href="#contact">Login</a>
+                    <a href="#">Help Center</a>
+                </div>
+            </div>
+            <div>
+                <div class="ft-h">NIELIT Ropar</div>
+                <div class="ft-links">
+                    <a href="#">About Institute</a>
+                    <a href="#">Courses</a>
+                    <a href="#">Admissions</a>
+                    <a href="#">Official Website</a>
+                </div>
+            </div>
+            <div>
+                <div class="ft-h">Contact</div>
+                <div class="ft-links">
+                    <a href="mailto:admin@nielitropar.in">admin@nielitropar.in</a>
+                    <a href="tel:+911882220010">+91 1882 220010</a>
+                    <a href="#">Ropar, Punjab 140001</a>
+                </div>
+            </div>
+        </div>
+        <div class="ft-bottom">
+            <div class="ft-copy">&copy; 2026 NIELIT Ropar. All rights reserved.</div>
+            <div class="ft-soc">
+                <a href="#" aria-label="Website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></a>
+                <a href="#" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg></a>
+                <a href="#" aria-label="Phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<button class="btt" id="btt" aria-label="Back to top"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg></button>
+
+<script>
+/* --- Navbar scroll + active --- */
+(function(){
+    var n=document.getElementById('nav'),nl=document.querySelectorAll('.nav-links a'),
+        ml=document.querySelectorAll('.mob a[data-s]'),sec=document.querySelectorAll('section[id]'),
+        h=document.getElementById('ham'),m=document.getElementById('mob');
+    function sc(){n.classList.toggle('on',scrollY>50)}
+    addEventListener('scroll',sc,{passive:true});sc();
+    new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){var id=x.target.id;nl.forEach(function(l){l.classList.toggle('active',l.dataset.s===id)});ml.forEach(function(l){l.classList.toggle('active',l.dataset.s===id)})}})},{rootMargin:'-30% 0px -70% 0px'}).observe&&sec.forEach(function(s){new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){var id=x.target.id;nl.forEach(function(l){l.classList.toggle('active',l.dataset.s===id)});ml.forEach(function(l){l.classList.toggle('active',l.dataset.s===id)})}})},{rootMargin:'-30% 0px -70% 0px'}).observe(s)});
+    h.onclick=function(){var o=m.classList.toggle('open');h.classList.toggle('open');h.setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':''};
+    ml.forEach(function(l){l.onclick=function(){m.classList.remove('open');h.classList.remove('open');h.setAttribute('aria-expanded','false');document.body.style.overflow=''}})
+})();
+
+/* --- Reveal on scroll --- */
+(function(){var e=document.querySelectorAll('.rv');new IntersectionObserver(function(x){x.forEach(function(i){if(i.isIntersecting){i.target.classList.add('on');this.unobserve(i.target)}})},{rootMargin:'0px 0px -60px 0px',threshold:.1}).observe&&e.forEach(function(el){new IntersectionObserver(function(x){x.forEach(function(i){if(i.isIntersecting){i.target.classList.add('on');this.unobserve(i.target)}})},{rootMargin:'0px 0px -60px 0px',threshold:.1}).observe(el)})})();
+
+/* --- Stat counters --- */
+(function(){
+    var els=document.querySelectorAll('.st strong'),done=false;
+    function go(){if(done)return;done=true;els.forEach(function(el){var t=+el.dataset.t,s=el.dataset.s||'',st=performance.now();(function tk(now){var p=Math.min((now-st)/1600,1),e=1-Math.pow(1-p,3);el.textContent=Math.round(e*t)+s;if(p<1)requestAnimationFrame(tk)})(st)})}
+    var bar=document.querySelector('.stats');if(bar)new IntersectionObserver(function(e){if(e[0].isIntersecting){go();this.unobserve(bar)}},{threshold:.5}).observe(bar)
+})();
+
+/* --- Back to top --- */
+(function(){var b=document.getElementById('btt');addEventListener('scroll',function(){b.classList.toggle('show',scrollY>400)},{passive:true});b.onclick=function(){scrollTo({top:0,behavior:'smooth'})}})();
+
+/* --- Smooth scroll --- */
+document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var t=document.querySelector(this.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}})});
+</script>
+</body>
+</html>
