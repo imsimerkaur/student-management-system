@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login — NIELIT Ropar SMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #09090b;
+            --bg-alt: #0f0f12;
+            --card: rgba(255,255,255,0.025);
+            --card-hover: rgba(255,255,255,0.04);
+            --text: #f0ebe3;
+            --text-sec: #8a8580;
+            --text-muted: #5a5652;
+            --accent: #fb7185;            /* rose — admin signal */
+            --accent-light: #fda4af;
+            --accent-glow: rgba(251,113,133,0.1);
+            --accent-border: rgba(251,113,133,0.22);
+            --gold: #c9a24d;
+            --gold-glow: rgba(201,162,77,0.1);
+            --gold-border: rgba(201,162,77,0.2);
+            --green: #4ade80;
+            --green-glow: rgba(74,222,128,0.1);
+            --green-border: rgba(74,222,128,0.2);
+            --blue: #60a5fa;
+            --blue-glow: rgba(96,165,250,0.1);
+            --blue-border: rgba(96,165,250,0.2);
+            --border: rgba(255,255,255,0.06);
+            --border-l: rgba(255,255,255,0.1);
+            --radius: 14px;
+            --radius-sm: 8px;
+            --pill: 9999px;
+            --font-d: 'Syne', sans-serif;
+            --font-b: 'DM Sans', sans-serif;
+            --ease: 0.3s cubic-bezier(0.22,1,0.36,1);
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior:smooth; }
+        body {
+            font-family: var(--font-b); background: var(--bg);
+            color: var(--text); line-height:1.7; overflow-x:hidden;
+            min-height:100vh; display:flex; flex-direction:column;
+            -webkit-font-smoothing:antialiased;
+        }
+        ::selection { background:var(--accent); color:var(--bg); }
+        a { color:inherit; text-decoration:none; }
+        ul { list-style:none; }
+        h1,h2,h3,h4 { font-family:var(--font-d); line-height:1.15; font-weight:700; }
+
+        /* ambient */
+        .glow { position:fixed; border-radius:50%; filter:blur(140px); opacity:0.12; pointer-events:none; z-index:0; }
+        .glow-1 { width:500px; height:500px; background:var(--accent); top:-180px; right:-120px; animation:drift 22s ease-in-out infinite; }
+        .glow-2 { width:400px; height:400px; background:#3b1a4f; bottom:15%; left:-100px; animation:drift 26s ease-in-out infinite reverse; }
+        @keyframes drift {
+            0%,100% { transform:translate(0,0) scale(1); }
+            50% { transform:translate(30px,-25px) scale(1.04); }
+        }
+        .dots { position:fixed; inset:0; z-index:0; pointer-events:none;
+            background-image:radial-gradient(rgba(255,255,255,0.025) 1px,transparent 1px);
+            background-size:30px 30px;
+        }
+
+        /* navbar */
+        .nav { position:relative; z-index:10; padding:18px 0; border-bottom:1px solid var(--border);
+            background:rgba(9,9,11,0.7); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+        .nav .wrap { max-width:1180px; margin:0 auto; padding:0 24px; display:flex; align-items:center; justify-content:space-between; }
+        .logo { display:flex; align-items:center; gap:10px; font-family:var(--font-d); font-weight:800; font-size:1.1rem; }
+        .logo-icon { width:32px; height:32px; border-radius:7px; background:var(--accent);
+            display:flex; align-items:center; justify-content:center; color:var(--bg); }
+        .logo-icon svg { width:16px; height:16px; }
+        .logo span { color:var(--accent); }
+        .nav-back { display:inline-flex; align-items:center; gap:8px; padding:8px 16px; font-size:0.85rem;
+            font-weight:500; color:var(--text-sec); border:1px solid var(--border-l); border-radius:var(--pill); transition:var(--ease); }
+        .nav-back:hover { color:var(--accent); border-color:var(--accent-border); background:var(--accent-glow); }
+        .nav-back svg { width:14px; height:14px; }
+
+        /* main */
+        main { flex:1; position:relative; z-index:2; display:flex; align-items:center; justify-content:center;
+            padding:50px 24px; }
+        .wrap { max-width:1080px; margin:0 auto; width:100%; }
+        .login-grid { display:grid; grid-template-columns:1.05fr 1fr; gap:50px; align-items:center; }
+
+        /* left brand panel */
+        .brand .label { display:inline-flex; align-items:center; gap:8px;
+            font-family:var(--font-d); font-size:0.75rem; font-weight:600;
+            text-transform:uppercase; letter-spacing:0.15em;
+            color:var(--accent); margin-bottom:18px; }
+        .brand .label::before { content:''; width:20px; height:2px; background:var(--accent); border-radius:2px; }
+        .brand h1 { font-size:clamp(2rem,3.5vw,2.8rem); font-weight:800; letter-spacing:-0.02em; margin-bottom:18px; line-height:1.1; }
+        .brand h1 em { font-style:normal; background:linear-gradient(135deg,var(--accent),var(--accent-light));
+            -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .brand .sub { font-size:0.98rem; color:var(--text-sec); line-height:1.8; margin-bottom:28px; max-width:440px; }
+
+        .brand-list { display:grid; gap:14px; max-width:440px; }
+        .brand-item { display:flex; align-items:flex-start; gap:14px; padding:14px 16px;
+            background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm); transition:var(--ease); }
+        .brand-item:hover { border-color:var(--accent-border); background:var(--card-hover); transform:translateX(4px); }
+        .brand-item-ico { width:32px; height:32px; border-radius:8px; background:var(--accent-glow);
+            border:1px solid var(--accent-border); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+        .brand-item-ico svg { width:16px; height:16px; stroke:var(--accent); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+        .brand-item-tx h4 { font-size:0.92rem; font-weight:600; margin-bottom:2px; }
+        .brand-item-tx p { font-size:0.82rem; color:var(--text-sec); line-height:1.55; }
+
+        /* security note */
+        .sec-note { display:flex; gap:12px; align-items:center; padding:14px 16px; margin-top:20px;
+            max-width:440px; border:1px dashed var(--accent-border); border-radius:var(--radius-sm);
+            background:rgba(251,113,133,0.04); }
+        .sec-note svg { width:22px; height:22px; stroke:var(--accent); fill:none; stroke-width:1.7; flex-shrink:0;
+            stroke-linecap:round; stroke-linejoin:round; }
+        .sec-note div { font-size:0.78rem; color:var(--text-sec); line-height:1.55; }
+        .sec-note strong { color:var(--text); }
+
+        /* right form panel */
+        .form-card {
+            background:var(--card); border:1px solid var(--border);
+            border-radius:18px; padding:38px 34px; position:relative; overflow:hidden;
+            animation: cardIn .6s cubic-bezier(0.22,1,0.36,1) both;
+        }
+        @keyframes cardIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+        .form-card::before {
+            content:''; position:absolute; top:0; left:0; right:0; height:3px;
+            background:linear-gradient(90deg,var(--accent),transparent);
+        }
+        .form-head { text-align:center; margin-bottom:24px; }
+        .form-head .ico { width:54px; height:54px; border-radius:14px; background:var(--accent-glow);
+            border:1px solid var(--accent-border); display:flex; align-items:center; justify-content:center;
+            margin:0 auto 14px; }
+        .form-head .ico svg { width:24px; height:24px; stroke:var(--accent); fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+        .form-head h2 { font-size:1.5rem; font-weight:700; margin-bottom:4px; }
+        .form-head p { font-size:0.86rem; color:var(--text-sec); }
+
+        .field { margin-bottom:16px; }
+        .field-lbl { display:flex; align-items:center; justify-content:space-between;
+            font-size:0.78rem; font-weight:600; color:var(--text-sec); margin-bottom:7px; letter-spacing:0.02em; }
+        .field-lbl .opt { font-size:0.7rem; color:var(--text-muted); font-weight:400; text-transform:none; letter-spacing:0; }
+        .field-grp { position:relative; }
+        .field-grp .field-ico {
+            position:absolute; left:14px; top:50%; transform:translateY(-50%);
+            width:17px; height:17px; stroke:var(--text-muted); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;
+            pointer-events:none; transition:var(--ease);
+        }
+        .field-in {
+            width:100%; padding:13px 14px 13px 44px; font-family:var(--font-b); font-size:0.92rem;
+            color:var(--text); background:rgba(255,255,255,0.03);
+            border:1px solid var(--border-l); border-radius:var(--radius-sm);
+            transition:var(--ease); outline:none; letter-spacing:0.02em;
+        }
+        .field-in::placeholder { color:var(--text-muted); }
+        .field-in:focus { border-color:var(--accent); background:rgba(255,255,255,0.05); box-shadow:0 0 0 3px var(--accent-glow); }
+        .field-grp:focus-within .field-ico { stroke:var(--accent); }
+
+        .field-in.code { letter-spacing:0.4em; font-family:'DM Sans',monospace; font-weight:600; }
+
+        .toggle-pw {
+            position:absolute; right:10px; top:50%; transform:translateY(-50%);
+            background:none; border:none; cursor:pointer; padding:6px; color:var(--text-muted);
+            display:flex; align-items:center; transition:var(--ease);
+        }
+        .toggle-pw:hover { color:var(--accent); }
+        .toggle-pw svg { width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+        .field-err { font-size:0.76rem; color:var(--accent); margin-top:6px; display:none; }
+        .field.err .field-err { display:block; }
+        .field.err .field-in { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow); }
+
+        .row { display:flex; align-items:center; justify-content:space-between; margin:6px 0 20px; flex-wrap:wrap; gap:10px; }
+        .chk { display:inline-flex; align-items:center; gap:9px; cursor:pointer; font-size:0.84rem; color:var(--text-sec); }
+        .chk input { appearance:none; -webkit-appearance:none; width:16px; height:16px; border:1px solid var(--border-l);
+            border-radius:4px; cursor:pointer; position:relative; transition:var(--ease); background:rgba(255,255,255,0.03); }
+        .chk input:checked { background:var(--accent); border-color:var(--accent); }
+        .chk input:checked::after { content:''; position:absolute; left:5px; top:2px; width:4px; height:8px;
+            border:solid var(--bg); border-width:0 2px 2px 0; transform:rotate(45deg); }
+        .link { color:var(--accent); font-size:0.84rem; font-weight:500; transition:var(--ease); }
+        .link:hover { color:var(--accent-light); text-decoration:underline; }
+
+        .btn {
+            display:flex; align-items:center; justify-content:center; gap:8px;
+            width:100%; padding:14px 26px; border-radius:var(--pill);
+            font-family:var(--font-d); font-size:0.92rem; font-weight:600;
+            border:none; cursor:pointer; transition:var(--ease);
+        }
+        .btn-fill { background:var(--accent); color:var(--bg); }
+        .btn-fill:hover { background:var(--accent-light); transform:translateY(-2px); box-shadow:0 8px 28px rgba(251,113,133,0.3); }
+        .btn-fill:active { transform:translateY(0); }
+        .btn svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+        .btn-fill.spinning { pointer-events:none; opacity:0.75; }
+        .btn-fill.spinning svg { animation: spin 0.7s linear infinite; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+
+        .switch { text-align:center; margin-top:22px; padding-top:22px; border-top:1px solid var(--border); font-size:0.86rem; color:var(--text-sec); }
+        .switch a { color:var(--accent); font-weight:600; margin-left:6px; transition:var(--ease); }
+        .switch a:hover { color:var(--accent-light); text-decoration:underline; }
+
+        /* demo banner */
+        .demo {
+            margin-top:16px; padding:11px 14px; border-radius:var(--radius-sm);
+            background:var(--blue-glow); border:1px solid var(--blue-border);
+            font-size:0.78rem; color:var(--blue); display:flex; align-items:center; gap:9px;
+        }
+        .demo svg { width:15px; height:15px; stroke:var(--blue); fill:none; stroke-width:1.8; flex-shrink:0; }
+        .demo code { font-family:'DM Sans',monospace; background:rgba(96,165,250,0.12); padding:1px 6px; border-radius:4px; font-size:0.76rem; }
+
+        /* alert */
+        .alert { display:none; margin-bottom:18px; padding:11px 14px; border-radius:var(--radius-sm);
+            font-size:0.83rem; align-items:center; gap:9px; }
+        .alert.show { display:flex; }
+        .alert.err { background:var(--accent-glow); border:1px solid var(--accent-border); color:var(--accent); }
+        .alert.ok  { background:var(--green-glow); border:1px solid var(--green-border); color:var(--green); }
+        .alert svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.8; flex-shrink:0; }
+
+        /* attempt counter */
+        .attempts { margin-top:8px; font-size:0.74rem; color:var(--text-muted); text-align:center; }
+
+        /* footer */
+        footer { position:relative; z-index:2; padding:24px 0; border-top:1px solid var(--border); text-align:center;
+            font-size:0.8rem; color:var(--text-muted); }
+
+        /* responsive */
+        @media(max-width:920px){
+            .login-grid { grid-template-columns:1fr; gap:36px; }
+            .brand { text-align:center; }
+            .brand .sub, .brand-list, .sec-note { margin-left:auto; margin-right:auto; }
+            .brand .label { justify-content:center; }
+        }
+        @media(max-width:480px){
+            main { padding:30px 16px; }
+            .form-card { padding:28px 22px; }
+            .nav .wrap { padding:0 16px; }
+        }
+        @media(prefers-reduced-motion:reduce){
+            *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+        }
+    </style>
+</head>
+<body>
+
+<div class="glow glow-1" aria-hidden="true"></div>
+<div class="glow glow-2" aria-hidden="true"></div>
+<div class="dots" aria-hidden="true"></div>
+
+<!-- NAV -->
+<nav class="nav">
+    <div class="wrap">
+        <a href="index.html" class="logo">
+            <div class="logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"></path></svg></div>
+            NIELIT <span>SMS</span>
+        </a>
+        <a href="index.html" class="nav-back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            Back to Home
+        </a>
+    </div>
+</nav>
+
+<!-- MAIN -->
+<main>
+    <div class="wrap">
+        <div class="login-grid">
+
+            <!-- Brand / Info panel -->
+            <div class="brand">
+                <div class="label">Admin Console</div>
+                <h1>Admin access, <em>secured.</em></h1>
+                <p class="sub">Sign in to manage student records, faculty, courses, attendance, and institute-wide reports from a single dashboard.</p>
+
+                <ul class="brand-list">
+                    <li class="brand-item">
+                        <div class="brand-item-ico"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg></div>
+                        <div class="brand-item-tx">
+                            <h4>Manage Students &amp; Faculty</h4>
+                            <p>Add, edit, or archive profiles. Assign courses and roles.</p>
+                        </div>
+                    </li>
+                    <li class="brand-item">
+                        <div class="brand-item-ico"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></div>
+                        <div class="brand-item-tx">
+                            <h4>Reports &amp; Analytics</h4>
+                            <p>Course-wise performance, attendance trends, pass rates.</p>
+                        </div>
+                    </li>
+                    <li class="brand-item">
+                        <div class="brand-item-ico"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div>
+                        <div class="brand-item-tx">
+                            <h4>Broadcast Notices</h4>
+                            <p>Push institute-wide announcements to students and faculty.</p>
+                        </div>
+                    </li>
+                </ul>
+
+                <div class="sec-note">
+                    <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    <div><strong>Authorized personnel only.</strong> All admin actions are logged. Unauthorized access attempts are reported to the IT cell.</div>
+                </div>
+            </div>
+
+            <!-- Login form -->
+            <div class="form-card">
+                <div class="form-head">
+                    <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
+                    <h2>Admin Login</h2>
+                    <p>Use your Admin ID and password to continue</p>
+                </div>
+
+                <div class="alert err" id="alertErr">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    <span id="alertMsg">Invalid credentials. Please try again.</span>
+                </div>
+                <div class="alert ok" id="alertOk">
+                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Authenticated. Loading admin console…</span>
+                </div>
+
+                <form id="loginForm" novalidate>
+                    <div class="field" id="fUser">
+                        <label class="field-lbl" for="username">Admin ID</label>
+                        <div class="field-grp">
+                            <input class="field-in" type="text" id="username" name="username"
+                                placeholder="e.g. admin@nielitropar.in" autocomplete="username" required>
+                            <svg class="field-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        </div>
+                        <div class="field-err">Please enter your Admin ID.</div>
+                    </div>
+
+                    <div class="field" id="fPass">
+                        <label class="field-lbl" for="password">Password</label>
+                        <div class="field-grp">
+                            <input class="field-in" type="password" id="password" name="password"
+                                placeholder="Your account password" autocomplete="current-password" required>
+                            <svg class="field-ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            <button type="button" class="toggle-pw" id="togglePw" aria-label="Show password">
+                                <svg id="eyeOpen" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                <svg id="eyeClosed" style="display:none" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                            </button>
+                        </div>
+                        <div class="field-err">Password must be at least 8 characters.</div>
+                    </div>
+
+                    <div class="row">
+                        <label class="chk"><input type="checkbox" id="remember"> Trust this device for 7 days</label>
+                        <a href="#" class="link" id="forgot">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-fill" id="submitBtn">
+                        <span>Access Admin Console</span>
+                        <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </button>
+
+                    <div class="attempts" id="attempts">For your security, account locks after 5 failed attempts.</div>
+
+                    <div class="demo">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                        <span>Demo login — Admin: <code>admin@nielitropar.in</code> &nbsp;·&nbsp; Pass: <code>admin123</code></span>
+                    </div>
+                </form>
+
+                <div class="switch">
+                    Are you a student? <a href="student-login.html">Student Login →</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<footer>
+    <div>&copy; 2026 NIELIT Ropar · Student Management System · All rights reserved.</div>
+</footer>
+
+<script>
+/* --- Password visibility toggle --- */
+(function(){
+    var btn = document.getElementById('togglePw');
+    var pw  = document.getElementById('password');
+    var e1  = document.getElementById('eyeOpen');
+    var e2  = document.getElementById('eyeClosed');
+    btn.addEventListener('click', function(){
+        var isPw = pw.type === 'password';
+        pw.type = isPw ? 'text' : 'password';
+        e1.style.display = isPw ? 'none' : '';
+        e2.style.display = isPw ? '' : 'none';
+        btn.setAttribute('aria-label', isPw ? 'Hide password' : 'Show password');
+    });
+})();
+
+/* --- Form validation + fake auth + lockout --- */
+(function(){
+    var form = document.getElementById('loginForm');
+    var uEl  = document.getElementById('username');
+    var pEl  = document.getElementById('password');
+    var fU   = document.getElementById('fUser');
+    var fP   = document.getElementById('fPass');
+    var btn  = document.getElementById('submitBtn');
+    var aErr = document.getElementById('alertErr');
+    var aOk  = document.getElementById('alertOk');
+    var aMsg = document.getElementById('alertMsg');
+    var att  = document.getElementById('attempts');
+
+    var DEMO = { u: 'admin@nielitropar.in', p: 'admin123' };
+    var fails = 0;
+    var MAX_FAILS = 5;
+
+    function setErr(field, on){ field.classList.toggle('err', on); }
+
+    [uEl, pEl].forEach(function(el){
+        el.addEventListener('input', function(){
+            setErr(fU, false); setErr(fP, false);
+            aErr.classList.remove('show');
+        });
+    });
+
+    form.addEventListener('submit', function(e){
+        e.preventDefault();
+        var u = uEl.value.trim();
+        var p = pEl.value;
+
+        var ok = true;
+        if(!u){ setErr(fU, true); ok = false; }
+        if(p.length < 8){ setErr(fP, true); ok = false; }
+        if(!ok) return;
+
+        btn.classList.add('spinning');
+        btn.querySelector('span').textContent = 'Authenticating…';
+        aErr.classList.remove('show');
+        aOk.classList.remove('show');
+
+        setTimeout(function(){
+            btn.classList.remove('spinning');
+            btn.querySelector('span').textContent = 'Access Admin Console';
+            var match = u.toLowerCase() === DEMO.u && p === DEMO.p;
+            if(match){
+                aOk.classList.add('show');
+                att.textContent = 'Authentication successful.';
+                setTimeout(function(){
+                    alert('Admin login successful! (Demo only — no real admin console exists yet.)');
+                }, 700);
+            } else {
+                fails++;
+                var left = MAX_FAILS - fails;
+                if(left > 0){
+                    aMsg.textContent = 'Invalid credentials. ' + left + ' attempt' + (left===1?'':'s') + ' remaining before lockout.';
+                    att.textContent = 'Failed attempts: ' + fails + ' / ' + MAX_FAILS;
+                } else {
+                    aMsg.textContent = 'Account locked for security. Please contact the IT cell at it@nielitropar.in to reset access.';
+                    att.textContent = 'Account locked — contact IT cell.';
+                    btn.disabled = true;
+                    btn.style.opacity = 0.5;
+                    btn.style.cursor = 'not-allowed';
+                }
+                aErr.classList.add('show');
+            }
+        }, 1000);
+    });
+
+    document.getElementById('forgot').addEventListener('click', function(e){
+        e.preventDefault();
+        alert('Please contact the NIELIT Ropar IT cell at it@nielitropar.in or +91 1882 220010 to reset your admin password.');
+    });
+})();
+</script>
+</body>
+</html>
